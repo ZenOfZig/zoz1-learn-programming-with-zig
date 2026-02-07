@@ -1,0 +1,23 @@
+.{
+    .name = .argdemo,
+    .version = "0.0.1",
+    .dependencies = .{
+        .argonaut = .{
+            .url = "https://codeberg.org/OhMyDitzzy/argonaut/archive/master.tar.gz",
+            .hash = "argonaut-0.0.1-BgmCpIt6AQCUnRrUtsAg1AuaeuSE1tr7tlWpjXbDulXi",
+        },
+    },
+    .minimum_zig_version = "0.15.2",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+
+    // .fingerprint = ,
+    // if you run: zig build , without .fingerprint in build.zig.zon
+    // you will get an error like:
+    // missing top-level 'fingerprint ' field; suggested value: ...
+    // just copy-paste that value
+
+}
