@@ -17,7 +17,7 @@ const Proyectile = enum {
 const MachineGun = struct {
     a_magazine: [100]Proyectile = undefined,
 
-    l_ammo: std.ArrayListUnmanaged(Proyectile) = .{},
+    l_ammo: std.ArrayListUnmanaged(Proyectile) = .empty,
 
     fn init(self: *MachineGun) void {
         self.l_ammo = std.ArrayListUnmanaged(Proyectile).initBuffer(&self.a_magazine);

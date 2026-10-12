@@ -3,18 +3,23 @@
 const std = @import("std");
 const print = std.debug.print;
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
 
     // create a file at an absolute path
-    const o_file = try std.fs.createFileAbsolute(
+    const o_file = try std.Io.Dir.createFileAbsolute(
+        io,
+
         "/tmp/instructions.txt",
 
         .{},
     );
 
-    defer o_file.close();
+    defer o_file.close(io);
 
-    const n_size = try o_file.write(
+    var o_file_writer = o_file.writer(io, &.{});
+
+    const n_size = try o_file_writer.interface.write(
         \\ Hello,
         \\ These are the instructions
         \\ to duplicate a cube.

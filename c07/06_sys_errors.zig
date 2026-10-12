@@ -3,6 +3,9 @@
 const std = @import("std");
 const print = std.debug.print;
 
+var prng = std.Random.DefaultPrng.init(42);
+const rand = prng.random();
+
 // error type
 const Failure = error{ Leak, Ungreased, Obstruction };
 
@@ -23,7 +26,7 @@ const HTower = struct {
     }
 
     fn get_random_err() Failure {
-        return switch (std.crypto.random.intRangeAtMost(u2, 0, 2)) {
+        return switch (rand.intRangeAtMost(u2, 0, 2)) {
             0 => Failure.Leak,
 
             1 => Failure.Ungreased,
@@ -49,8 +52,8 @@ const HTower = struct {
     }
 };
 
-inline fn get_current_time_ns() i128 {
-    return std.time.nanoTimestamp();
+inline fn get_current_time_ns(io: std.Io) std.Io.Timestamp {
+    return std.Io.Clock.now(.awake, io);
 }
 
 const N_TOWERS = 20;
@@ -58,7 +61,7 @@ const N_TOWERS = 20;
 const N_DELAY = 3_000_000_000; // every 3 hours (segundos)
 
 // main can return void or a failure
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     print("Wait a moment\n\n", .{});
 
     const o_alloc = std.heap.page_allocator;
@@ -71,18 +74,21 @@ pub fn main() !void {
         });
     }
 
+    const io = init.io;
     // time
-    var n_time = get_current_time_ns();
+    var o_start = get_current_time_ns(io);
 
     while (true) {
+        const o_time = get_current_time_ns(io);
 
         // check every N_DELAY nanoseconds
-        if (get_current_time_ns() > (n_time + N_DELAY)) {
-            n_time = get_current_time_ns();
+        if (o_start.durationTo(o_time).toNanoseconds() >= N_DELAY) {
+            o_start = o_time;
+            // o_time = get_current_time_ns(io);
 
             // some random failures occur
             for (a_towers.items) |*o_tower| {
-                if (std.crypto.random.intRangeAtMost(u8, 0, 10) >= 9) {
+                if (rand.intRangeAtMost(u8, 0, 10) >= 9) {
                     try o_tower.create_failure(o_alloc);
                 }
             }

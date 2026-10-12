@@ -43,11 +43,11 @@ fn get_permuted_index(n_i: usize, n_items: usize) usize {
     return (n_i * 524287) % n_items;
 }
 
-pub fn get_key(o_alloc: std.mem.Allocator, n_size: usize) ![]const u8 {
+pub fn get_key(io: std.Io, o_alloc: std.mem.Allocator, n_size: usize) ![]const u8 {
     const s_key = try o_alloc.alloc(u8, n_size);
 
     // generate bytes until the s_key buffer is full
-    std.crypto.random.bytes(s_key);
+    try std.Io.randomSecure(io, s_key);
 
     return s_key;
 }
@@ -63,7 +63,7 @@ const N_TOTAL_PINS = 1000;
 // key length in bytes
 const N_KEY_LENGTH = 16;
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     comptime var a_pins: [N_TOTAL_PINS][N_PIN_LENGTH]u8 = undefined;
 
     comptime {
@@ -84,12 +84,14 @@ pub fn main() !void {
         }
     }
 
+    const io = init.io;
+
     const gpa = std.heap.page_allocator;
 
     // print the first 5 and
     // last 5 PINs and keys to check the result
     for (a_pins[0..5].*, 0..) |s_pin, n_i| {
-        const s_key = try get_key(gpa, N_KEY_LENGTH);
+        const s_key = try get_key(io, gpa, N_KEY_LENGTH);
 
         defer gpa.free(s_key);
 
@@ -103,7 +105,7 @@ pub fn main() !void {
     const n_last = a_pins.len;
 
     for (a_pins[n_last - 5 .. n_last].*, n_last - 5..) |s_pin, n_i| {
-        const s_key = try get_key(gpa, N_KEY_LENGTH);
+        const s_key = try get_key(io, gpa, N_KEY_LENGTH);
 
         defer gpa.free(s_key);
 

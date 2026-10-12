@@ -14,10 +14,10 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
-    exe.root_module.addImport("argonaut", b.dependency("argonaut", .{
+    exe.root_module.addImport("clap", b.dependency("clap", .{
         .target = target,
         .optimize = optimize,
-    }).module("argonaut"));
+    }).module("clap"));
 
     b.installArtifact(exe);
 
@@ -25,9 +25,7 @@ pub fn build(b: *std.Build) void {
 
     const run_cmd = b.addRunArtifact(exe);
 
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
+    run_cmd.addPassthruArgs();
 
     run_step.dependOn(&run_cmd.step);
 

@@ -5,6 +5,10 @@ const print = std.debug.print;
 
 const ArrayList = std.ArrayList;
 
+// seed the rand num generator with a constant value for reproducibility
+var prng = std.Random.DefaultPrng.init(42);
+const rand = prng.random();
+
 // a tower with oscillating buckets
 const HydroTower = struct {
     const N_EFFICIENCY_PER_METER: f32 = 0.98;
@@ -47,7 +51,7 @@ inline fn round2(n_x: f32) f32 {
 
 // inline function to get a random number between n_min and n_max
 inline fn get_rand(n_min: f32, n_max: f32) f32 {
-    return std.Random.float(std.crypto.random, f32) * (n_max - n_min) + n_min;
+    return rand.float(f32) * (n_max - n_min) + n_min;
 }
 
 pub fn main() !void {
@@ -56,7 +60,7 @@ pub fn main() !void {
     // flow of 2L per second
     const o_river = WaterFlow{ .n_liters_per_second = 2 };
 
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
 
     const o_alloc = gpa.allocator();
 

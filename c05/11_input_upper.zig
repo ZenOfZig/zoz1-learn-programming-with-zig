@@ -4,21 +4,23 @@ const std = @import("std");
 
 const print = std.debug.print;
 
-const stdin = std.fs.File.stdin();
+const stdin = std.Io.File.stdin();
 
 const s_prompt = "?> ";
 
-// read a line of up to 1024 characters and return the content
-fn readln(o_alloc: std.mem.Allocator) ![]const u8 {
-    var a_input_buffer: [1024]u8 = undefined;
+const N_MAX_CHARS = 16;
 
-    const n_len = try stdin.read(&a_input_buffer);
+fn readln(io: std.Io, s_txt: []u8) ![]const u8 {
+    var a_buff: [1024]u8 = undefined;
 
-    const s_resp = try o_alloc.alloc(u8, n_len - 1);
+    var o_reader = stdin.reader(io, &a_buff);
 
-    std.mem.copyForwards(u8, s_resp, a_input_buffer[0 .. n_len - 1]);
+    const s_line = try o_reader.interface.takeDelimiterExclusive('\n');
+    const n_len = if (s_line.len > N_MAX_CHARS) N_MAX_CHARS else s_line.len;
 
-    return s_resp;
+    std.mem.copyForwards(u8, s_txt, s_line[0..n_len]);
+    // or -> std.mem.copyForwards(u8, s_txt, &a_buff[0..N_MAX_CHARS].*);
+    return s_txt[0..n_len];
 }
 
 // convert the contents of s_txt to uppercase and return it

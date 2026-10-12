@@ -4,28 +4,28 @@ const std = @import("std");
 
 const print = std.debug.print;
 
-const stdin = std.fs.File.stdin();
+const stdin = std.Io.File.stdin();
 
 const s_prompt = "?> ";
 
 const crc32 = std.hash.Crc32;
 
-// read a line up to 1024 characters long and return the content
-fn readln(o_alloc: std.mem.Allocator) ![]const u8 {
+// read a line of up to 1024 characters and return the content
+fn readln(io: std.Io, o_alloc: std.mem.Allocator) ![]const u8 {
     var a_input_buffer: [1024]u8 = undefined;
 
+    var o_reader = stdin.reader(io, &a_input_buffer);
     // when reading from stdin we use the try keyword
-    // because it may return an Error or the number of bytes read
-    const n_len = try stdin.read(&a_input_buffer);
+    // because it might return an Error or the number of bytes read
+    // const n_len = try o_reader.interface.readSliceShort(&a_input_buffer);
 
-    // we allocate space on the heap for the data we read
-    const s_resp = try o_alloc.alloc(u8, n_len - 1);
+    const s_line = try o_reader.interface.takeDelimiterExclusive('\n');
+    // we request space on the heap for the read data
+    // const s_resp = try o_alloc.alloc(u8, n_len - 1);
 
-    // we copy the content read into the allocated space (s_resp)
-    std.mem.copyForwards(u8, s_resp, a_input_buffer[0 .. n_len - 1]);
-
-    // the function returns the read string
-    return s_resp;
+    // copy the content read into the allocated space (s_resp)
+    return try o_alloc.dupe(u8, s_line);
+    // the function returns the string that was read
 }
 
 // convert the content s_txt to uppercase and return it
@@ -190,7 +190,8 @@ fn split(o_alloc: std.mem.Allocator, s_txt: []const u8) ![][]u8 {
     return a_words[0..n_word];
 }
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
 
     // declare a memory allocator to store data
     const gpa = std.heap.page_allocator;
@@ -203,7 +204,7 @@ pub fn main() !void {
             print("{s}", .{s_prompt});
 
             // read input from the keyboard
-            const s_command = try readln(gpa);
+            const s_command = try readln(io, gpa);
 
             // free the memory used by the command after it's used
             defer gpa.free(s_command);

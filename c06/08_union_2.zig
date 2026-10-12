@@ -75,11 +75,9 @@ const Wing = struct {
     const N_ENGINE_SOCKETS: u8 = 4;
 
     // at the start, we have 4 engine slots
-    a_sockets: [Wing.N_ENGINE_SOCKETS]EngineSocket = .{
-        EngineSocket{
-            .empty = true,
-        },
-    } ** Wing.N_ENGINE_SOCKETS,
+    a_sockets: [Wing.N_ENGINE_SOCKETS]EngineSocket = @splat(EngineSocket{
+        .empty = true,
+    }),
 
     // mount the engines on the wing
     fn mount_engines(self: *Wing, a_engines2mount: []const DroneEngine) void {

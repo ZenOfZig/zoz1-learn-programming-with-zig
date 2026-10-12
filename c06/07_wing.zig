@@ -153,7 +153,7 @@ const a_all_engines = [_]DroneEngine{
 };
 
 // slots to mount the engines
-const a_placeholders = .{DroneEngine{
+const a_placeholders: [4]DroneEngine = @splat(DroneEngine{
     .s_key = "EMPTY",
 
     .n_health = 0,
@@ -161,7 +161,7 @@ const a_placeholders = .{DroneEngine{
     .n_rpm = 0,
 
     .e_status = .failure,
-}} ** 4;
+});
 
 // Wing as a struct
 const Wing = struct {

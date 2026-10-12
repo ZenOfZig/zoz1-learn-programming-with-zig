@@ -3,7 +3,8 @@
 const std = @import("std");
 const print = std.debug.print;
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
 
     // shouln't work, try /tmp/
     const s_dir = "/";
@@ -12,14 +13,16 @@ pub fn main() !void {
 
     const s_path = s_dir ++ s_filename;
 
-    if (std.fs.createFileAbsolute(
+    if (std.Io.Dir.createFileAbsolute(
+        io,
+
         s_path,
 
         .{},
     )) |o_fx| {
 
         // we defer closing the file
-        defer o_fx.close();
+        defer o_fx.close(io);
 
         print("File created\n", .{});
     } else |err_x| {

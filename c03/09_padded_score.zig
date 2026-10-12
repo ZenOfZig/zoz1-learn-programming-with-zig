@@ -13,13 +13,11 @@ pub fn main() void {
     const n_has_zeros = std.math.log10(n_score);
 
     // calculate how many 0s to pad on the left
-    const n_pad_with = N_WIDTH - n_has_zeros - 1;
+    const n_pad_width = N_WIDTH - n_has_zeros - 1;
 
-    const z_zero = "0"; // string (slice in Zig) with a single '0'
-
-    // et the left-padding zeros as a string
-    // repeating the "0" slice to fill the empty spaces
-    const s_score_pad = z_zero ** n_pad_with;
+    // left-padding zeros as a string
+    // we use @splat repeating the '0' char to fill the empty spaces
+    const s_score_pad: [n_pad_width]u8 = @splat('0');
 
     const s_resp: []const u8 = std.fmt.comptimePrint("{s}{}", .{ s_score_pad, n_score });
 

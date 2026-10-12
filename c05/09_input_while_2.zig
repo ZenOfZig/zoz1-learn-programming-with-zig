@@ -4,24 +4,27 @@ const std = @import("std");
 
 const print = std.debug.print;
 
-const stdin = std.fs.File.stdin();
+const stdin = std.Io.File.stdin();
 
-fn readln(s_txt: []u8) ![]const u8 {
+fn readln(io: std.Io, s_txt: []u8) ![]const u8 {
     var a_buff: [1024]u8 = undefined;
 
-    var n_len = try stdin.read(&a_buff);
-    if (n_len > N_MAX_CHARS) n_len = N_MAX_CHARS;
+    var o_reader = stdin.reader(io, &a_buff);
 
-    std.mem.copyForwards(u8, s_txt, &a_buff[0..N_MAX_CHARS].*);
-    return s_txt[0 .. n_len - 1];
+    const s_line = try o_reader.interface.takeDelimiterExclusive('\n');
+    const n_len = if (s_line.len > N_MAX_CHARS) N_MAX_CHARS else s_line.len;
+
+    std.mem.copyForwards(u8, s_txt, s_line[0..n_len]);
+    // or -> std.mem.copyForwards(u8, s_txt, &a_buff[0..N_MAX_CHARS].*);
+    return s_txt[0..n_len];
 }
 
 const s_prompt = "?> ";
 
-const N_MAX_CHARS = 32;
+const N_MAX_CHARS = 16;
 
-pub fn main() !void {
-
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
     // declare a memory allocator for storing input
     const gpa = std.heap.page_allocator;
 
@@ -38,7 +41,7 @@ pub fn main() !void {
         // print the prompt
         print("{s}", .{s_prompt});
 
-        const s_command = try readln(s_txt);
+        const s_command = try readln(io, s_txt);
 
         // exit if the user types EXIT
         if (std.mem.eql(u8, s_command, "EXIT")) break;

@@ -1,5 +1,8 @@
 const std = @import("std");
 
+var prng = std.Random.DefaultPrng.init(42);
+const rand = prng.random();
+
 // a tower with oscillating buckets
 pub const HydroTower = struct {
     const N_EFFICIENCY_PER_METER: f32 = 0.91;
@@ -56,6 +59,5 @@ pub inline fn round2(n_x: f32) f32 {
 
 // inline function to get a random number between n_min and n_max
 inline fn get_rand(n_min: f32, n_max: f32) f32 {
-    return std.Random.float(std.crypto.random, f32) *
-        (n_max - n_min) + n_min;
+    return rand.float(f32) * (n_max - n_min) + n_min; // 0.16.0
 }

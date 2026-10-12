@@ -4,27 +4,26 @@ const std = @import("std");
 
 const print = std.debug.print;
 
-// standard input is defined in Zig as a "file descriptor"
-const stdin = std.fs.File.stdin();
-
-// a "large enough" array to hold keyboard input
+// a "large enough" array to hold keyboard input - now used as the reader's buffer
 var a_input_buffer: [1024]u8 = undefined;
 
 // the prompt marks the start of each terminal line
 const s_prompt = "?> ";
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+
+    const stdin = std.Io.File.stdin();
 
     // print the prompt
     print("{s}", .{s_prompt});
 
-    // when reading from stdin we use the try keyword because
-    // it might fail and return an Error, or the number of bytes read
-    const n_len = try stdin.read(&a_input_buffer);
+    // pass the buffer to the reader so it has room to check for '\n'
+    var o_reader = stdin.reader(io, &a_input_buffer);
 
-    // create a slice from the input buffer
-    const z_x = a_input_buffer[0 .. n_len - 1];
+    // read one line, without the trailing newline
+    const s_line = try o_reader.interface.takeDelimiterExclusive('\n');
 
     // print what the user wrote
-    print("{s}{s}\n", .{ s_prompt, z_x });
+    print("{s}{s}\n", .{ s_prompt, s_line });
 }

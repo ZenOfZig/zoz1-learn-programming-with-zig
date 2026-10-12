@@ -14,10 +14,9 @@ const EngineStatus = enum(i8) {
 
 pub fn main() void {
 
-    // std.meta.fields - field information
-    print("\nNumber of states: {any}\n", .{std.meta.fields(EngineStatus).len});
-
     // std.meta.tags - all enum values as an array
+    print("\nNumber of states: {any}\n", .{std.meta.tags(EngineStatus).len});
+
     print("All detected possible states:\n", .{});
 
     for (std.meta.tags(EngineStatus)) |e_status| {
